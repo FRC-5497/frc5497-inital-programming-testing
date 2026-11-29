@@ -30,4 +30,10 @@ public class Robot extends TimedRobot {
 			drivetrain.setLeftSpeed(leftSpeed);
 			drivetrain.setRightSpeed(rightSpeed);
   }
+
+  @Override
+  public void simulationPeriodic() {
+	// This method will be called once per scheduler run during simulation
+	drivetrain.simulationPeriodic();
+  }
 }
