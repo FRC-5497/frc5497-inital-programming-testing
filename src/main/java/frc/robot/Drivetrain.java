@@ -13,24 +13,14 @@ import edu.wpi.first.wpilibj.AnalogGyro;
 
 /** Represents a swerve drive style drivetrain. */
 public class Drivetrain {
-  public static final double kMaxSpeed = 3.0; // 3 meters per second
-  public static final double kMaxAngularSpeed = Math.PI; // 1/2 rotation per second
-
-  private final Translation2d m_frontLeftLocation = new Translation2d(0.381, 0.381);
-  private final Translation2d m_frontRightLocation = new Translation2d(0.381, -0.381);
-  private final Translation2d m_backLeftLocation = new Translation2d(-0.381, 0.381);
-  private final Translation2d m_backRightLocation = new Translation2d(-0.381, -0.381);
-
-  private final SwerveModule m_frontLeft = new SwerveModule(2, 6);
-  private final SwerveModule m_frontRight = new SwerveModule(3, 7);
-  private final SwerveModule m_backLeft = new SwerveModule(4, 8);
-  private final SwerveModule m_backRight = new SwerveModule(5, 9);
+  private final SwerveModule m_frontLeft = new SwerveModule(Config.CanID.DriveMotor.topLeft, Config.CanID.RotationMotor.topLeft);
+  private final SwerveModule m_frontRight = new SwerveModule(Config.CanID.DriveMotor.topRight, Config.CanID.RotationMotor.topRight);
+  private final SwerveModule m_backLeft = new SwerveModule(Config.CanID.DriveMotor.bottomLeft, Config.CanID.RotationMotor.bottomLeft);
+  private final SwerveModule m_backRight = new SwerveModule(Config.CanID.DriveMotor.bottomRight, Config.CanID.RotationMotor.bottomRight);
 
   private final AnalogGyro m_gyro = new AnalogGyro(0);
 
-  private final SwerveDriveKinematics m_kinematics =
-      new SwerveDriveKinematics(
-          m_frontLeftLocation, m_frontRightLocation, m_backLeftLocation, m_backRightLocation);
+  private final SwerveDriveKinematics m_kinematics =new SwerveDriveKinematics(Config.Drivetrain.ModuleLocation.topLeft, Config.Drivetrain.ModuleLocation.topRight, Config.Drivetrain.ModuleLocation.bottomLeft, Config.Drivetrain.ModuleLocation.bottomRight);
 
   private final SwerveDriveOdometry m_odometry =
       new SwerveDriveOdometry(
@@ -47,6 +37,13 @@ public class Drivetrain {
     m_gyro.reset();
   }
 
+  public void zeroWheels(){
+    m_frontLeft.zeroWheel();
+    m_frontRight.zeroWheel();
+    m_backLeft.zeroWheel();
+    m_backRight.zeroWheel();
+  }
+
   /**
    * Method to drive the robot using joystick info.
    *
@@ -55,8 +52,7 @@ public class Drivetrain {
    * @param rot Angular rate of the robot.
    * @param fieldRelative Whether the provided x and y speeds are relative to the field.
    */
-  public void drive(
-      double xSpeed, double ySpeed, double rot, boolean fieldRelative, double periodSeconds) {
+  public void drive(double xSpeed, double ySpeed, double rot, boolean fieldRelative, double periodSeconds) {
     var swerveModuleStates =
         m_kinematics.toSwerveModuleStates(
             ChassisSpeeds.discretize(
@@ -65,7 +61,7 @@ public class Drivetrain {
                         xSpeed, ySpeed, rot, m_gyro.getRotation2d())
                     : new ChassisSpeeds(xSpeed, ySpeed, rot),
                 periodSeconds));
-    SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, kMaxSpeed);
+  SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, Config.Drivetrain.maxSpeed);
     m_frontLeft.setDesiredState(swerveModuleStates[0]);
     m_frontRight.setDesiredState(swerveModuleStates[1]);
     m_backLeft.setDesiredState(swerveModuleStates[2]);

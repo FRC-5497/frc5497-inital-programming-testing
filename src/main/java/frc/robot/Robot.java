@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import com.fasterxml.jackson.databind.node.DoubleNode;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj.PS4Controller;
@@ -27,38 +29,24 @@ public class Robot extends TimedRobot {
   @Override
   public void teleopPeriodic() {
     driveWithJoystick(true);
+    handleButtonInputs();
+  }
+
+  public void handleButtonInputs(){
+    if(m_controller.getShareButton()) m_swerve.updateOdometry();
+    if(m_controller.getOptionsButton()) m_swerve.zeroWheels();
   }
 
   private void driveWithJoystick(boolean fieldRelative) {
-    // Get the x speed. We are inverting this because Xbox controllers return
-    // negative values when we push forward.
-    var xSpeed =
-        -m_xspeedLimiter.calculate(MathUtil.applyDeadband(m_controller.getLeftY(), 0.02))
-            * Drivetrain.kMaxSpeed;
 
-    // Get the y speed or sideways/strafe speed. We are inverting this because
-    // we want a positive value when we pull to the left. Xbox controllers
-    // return positive values when you pull to the right by default.
-    var ySpeed =
-        -m_yspeedLimiter.calculate(MathUtil.applyDeadband(m_controller.getLeftX(), 0.02))
-            * Drivetrain.kMaxSpeed;
-
-    // Get the rate of angular rotation. We are inverting this because we want a
-    // positive value when we pull to the left (remember, CCW is positive in
-    // mathematics). Xbox controllers return positive values when you pull to
-    // the right by default.
-    final var rot =
-        -m_rotLimiter.calculate(MathUtil.applyDeadband(m_controller.getRightX(), 0.02))
-            * Drivetrain.kMaxAngularSpeed;
-
-    double limit = 0.05;
-    if(ySpeed >= limit){
-      ySpeed = limit;
-    }
-    if(xSpeed >= limit){
-      xSpeed = limit;
-    }
+    final double xSpeed = applyDeadZone(m_xspeedLimiter.calculate(m_controller.getLeftY()) * Config.Drivetrain.maxSpeed, Config.Controller.minControlThreshold);
+    final double ySpeed = applyDeadZone(m_yspeedLimiter.calculate(m_controller.getLeftX()) * Config.Drivetrain.maxSpeed, Config.Controller.minControlThreshold);
+    final double rot = applyDeadZone(m_rotLimiter.calculate(m_controller.getRightX()) * Config.Drivetrain.maxAngularSpeed, Config.Controller.minControlThreshold);
 
     m_swerve.drive(xSpeed, ySpeed, rot, fieldRelative, getPeriod());
+  }
+
+  private double applyDeadZone(double input, double threshold){
+    return Math.abs(input) < Math.abs(threshold) ? 0 : input;
   }
 }

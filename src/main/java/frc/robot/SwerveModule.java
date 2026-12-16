@@ -21,12 +21,8 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 public class SwerveModule {
-  private static final double kWheelRadius = 0.0508;
-  private static final int kEncoderResolution = 4096;
-
-  private static final double kModuleMaxAngularVelocity = Drivetrain.kMaxAngularSpeed;
-  private static final double kModuleMaxAngularAcceleration =
-      2 * Math.PI; // radians per second squared
+  private static final double kModuleMaxAngularVelocity = Config.Drivetrain.maxAngularSpeed;
+  private static final double kModuleMaxAngularAcceleration = 2 * Math.PI; // radians per second squared
 
   private final SparkFlex m_driveMotor;
   private final SparkFlex m_turningMotor;
@@ -64,8 +60,8 @@ public class SwerveModule {
     .inverted(false);
 
     driveConfig.encoder
-      .positionConversionFactor(2 * Math.PI * kWheelRadius / kEncoderResolution)
-      .velocityConversionFactor(2 * Math.PI / kEncoderResolution);
+      .positionConversionFactor(2 * Math.PI * Config.Drivetrain.wheelRadius / Config.Drivetrain.encoderResolution)
+      .velocityConversionFactor(2 * Math.PI / Config.Drivetrain.encoderResolution);
 
     m_driveMotor = new SparkFlex(driveCan, MotorType.kBrushless);
     m_turningMotor = new SparkFlex(rotationCan, MotorType.kBrushless);
@@ -78,7 +74,7 @@ public class SwerveModule {
       .smartCurrentLimit(20)
       .inverted(false);
 
-    double drivePositionFactor = 2 * Math.PI * kWheelRadius / 12;
+    double drivePositionFactor = 2 * Math.PI * Config.Drivetrain.wheelRadius / 12;
     turningConfig.absoluteEncoder
       .positionConversionFactor(drivePositionFactor)
       .velocityConversionFactor(drivePositionFactor / 60);
@@ -111,6 +107,10 @@ public class SwerveModule {
   public SwerveModulePosition getPosition() {
     return new SwerveModulePosition(
         m_driveEncoder.getPosition(), new Rotation2d(m_turningEncoder.getPosition()));
+  }
+
+  public void zeroWheel(){
+    setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(0)));
   }
 
   /**
