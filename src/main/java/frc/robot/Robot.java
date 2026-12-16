@@ -4,9 +4,6 @@
 
 package frc.robot;
 
-import com.fasterxml.jackson.databind.node.DoubleNode;
-
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj.PS4Controller;
 import edu.wpi.first.wpilibj.TimedRobot;
@@ -28,7 +25,7 @@ public class Robot extends TimedRobot {
 
   @Override
   public void teleopPeriodic() {
-    driveWithJoystick(true);
+    driveWithJoystick(false);
     handleButtonInputs();
   }
 
