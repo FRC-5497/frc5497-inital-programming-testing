@@ -21,6 +21,12 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 public class SwerveModule {
+  // TODO: DEBUG SWERVE STEERING ROTATION:
+  // Steering motors continuously rotate during forward/sideways movement.
+  // Investigate absolute encoder conversion factor (must report radians),
+  // encoder direction vs. motor direction, and steering PID feedback.
+  // Temporarily remove steering feedforward while debugging.
+  // Verify encoder readings before tuning PID gains.
   private static final double kModuleMaxAngularVelocity = Config.Drivetrain.maxAngularSpeed;
   private static final double kModuleMaxAngularAcceleration = 2 * Math.PI; // radians per second squared
 
